@@ -25,6 +25,7 @@
         state: directory
         owner: registro-prod
         group: registro-prod
+        mode: 0750
  
     - name: El aviso aparece al abrir la terminal
       become: false
