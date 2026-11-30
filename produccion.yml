@@ -1,0 +1,107 @@
+# Servidor de produccion del Registro de Visitas.
+# Se corre con: ansible-playbook produccion.yml
+- name: Servidor de pruebas - Registro de Visitas
+  hosts: localhost
+  connection: local
+  become: true
+ 
+  tasks:
+    - name: Verificar que REGISTRO_CLAVE_PROD existe y es distinta de REGISTRO_CLAVE
+      ansible.builtin.assert:
+        that:
+          - lookup('ansible.builtin.env', 'REGISTRO_CLAVE_PROD') | length > 0
+          - lookup('ansible.builtin.env', 'REGISTRO_CLAVE_PROD') != lookup('ansible.builtin.env', 'REGISTRO_CLAVE')
+        fail_msg: "REGISTRO_CLAVE_PROD debe estar definida y ser distinta de REGISTRO_CLAVE."
+        
+    - name: Existe el usuario de sistema registro
+      ansible.builtin.user:
+        name: registro-prod
+        system: true
+        create_home: false
+ 
+    - name: Existe la carpeta de la aplicación
+      ansible.builtin.file:
+        path: /opt/registro-prod
+        state: directory
+        owner: registro-prod
+        group: registro-prod
+ 
+    - name: El aviso aparece al abrir la terminal
+      become: false
+      ansible.builtin.lineinfile:
+        path: "{{ lookup('env', 'HOME') }}/.bashrc"
+        line: 'echo "*** SERVIDOR DE PRUEBAS - Registro de Visitas ***"'
+
+    - name: Están instalados los paquetes del sistema necesarios
+      ansible.builtin.apt:
+        name:
+          - sqlite3
+          - python3-venv
+          - python3-pip
+          - python3-packaging
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Existen los archivos de la aplicación en /opt/registro-prod
+      ansible.builtin.copy:
+          src: "{{ item }}"
+          dest: "/opt/registro-prod/{{ item }}"
+          owner: registro-prod
+          group: registro-prod
+          mode: '0644'
+      loop:
+        - app.py
+        - crear_db.py
+        - requeriments.txt
+         
+    - name: Existe el archivo de entorno seguro
+      ansible.builtin.copy:
+        content: |
+          REGISTRO_DB=/opt/registro-prod/registro.db
+          REGISTRO_CLAVE={{ lookup('ansible.builtin.env', 'REGISTRO_CLAVE') }}
+          REGISTRO_PORT=5001
+          TZ=America/Bogota
+        dest: /opt/registro-prod/registro.env
+        owner: registro-prod
+        group: registro-prod
+        mode: '0600'
+      no_log: true
+
+    
+
+    - name: Existe el entorno virtual con las dependencias de Python
+      ansible.builtin.pip:
+        requirements: /opt/registro-prod/requeriments.txt
+        virtualenv: /opt/registro-prod/venv
+        virtualenv_command: /usr/bin/python3 -m venv
+      vars:
+        ansible_python_interpreter: /usr/bin/python3
+
+    - name: El entorno virtual pertenece al usuario registro-prod
+      ansible.builtin.file:
+        path: /opt/registro-prod/venv
+        state: directory
+        owner: registro-prod
+        group: registro-prod
+        recurse: true        
+
+    - name: Existe la base de datos inicializada
+      ansible.builtin.command:
+        cmd: /opt/registro-prod/venv/bin/python /opt/registro-prod/crear_db.py
+        creates: /opt/registro-prod/registro.db
+      environment:
+        REGISTRO_DB: /opt/registro-prod/registro.db
+
+    - name: La base de datos pertenece al usuario registro-prod
+      ansible.builtin.file:
+        path: /opt/registro-prod/registro.db
+        state: file
+        owner: registro-prod
+        group: registro-prod
+        mode: '0640'
+
+
+     
+
+      
