@@ -252,3 +252,11 @@ Verifica en tu fork después del último `git push`:
 | Fecha | Fase / Paso completado | Resultado en Codespace | Siguiente paso |
 |---|---|---|---|
 | 2026-11-24 | Diagnóstico inicial y creación de `planning.md` | Pendiente de pruebas iniciales | Fase 0 (probar versiones en Codespace) y Fase 1 |
+
+HEAD:Guia_IA_Antigravity.md:285:que parezca secreto (por ejemplo líneas REGISTRO_CLAVE= con un valor real).
+HEAD:Guia_IA_Antigravity.md:291:**Compruébalo tú también** en el Codespace: `git grep -n "REGISTRO_CLAVE=" HEAD`. Solo pueden salir ejemplos (`tu_clave`) y la línea con `{{ registro_clave }}`.
+HEAD:Guia_IA_Antigravity.md:335:- [ ] `git grep -n "REGISTRO_CLAVE=" HEAD` sin claves reales.
+HEAD:README.md:36:echo "REGISTRO_CLAVE=${REGISTRO_CLAVE:+definida}"
+HEAD:iniciar.sh:5:    echo "Falta REGISTRO_CLAVE. se define asi : export REGISTRO_CLAVE=tu_clave">&2
+HEAD:planning.md:37:| 8 | Sin claves reales en `HEAD` | **Listo** | No hay claves reales en `HEAD`. Nota en historial: en commit antiguo `feb0f67` hubo `REGISTRO_CLAVE=un_secreto_largo` en `provisionar.sh` (ya borrado en `eca0575`). |
+HEAD:planning.md:86:    7. Crear `/opt/registro/registro.env` con `mode: '0600'`, dueño `registro:registro`, `no_log:
