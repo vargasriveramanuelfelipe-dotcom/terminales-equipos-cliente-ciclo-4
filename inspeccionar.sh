@@ -11,15 +11,27 @@ echo "== 3. Carpeta /opt/registro"
 ls -la /opt/registro 2>&1
  
 echo "== 4. Visitas en la base"
-python3 -c "
+ls -l /opt/registro/registro.db 2>&1
+if [ -r /opt/registro/registro.db ]; then
+  python3 -c "
 import sqlite3
 for fila in sqlite3.connect('file:/opt/registro/registro.db?mode=ro', uri=True).execute('SELECT id, nombre, momento FROM visitas'):
     print(fila)
 " 2>&1
+else
+  echo "Base de datos protegida (sin permiso de lectura para $(whoami); usa sudo para ver filas)"
+fi
  
 echo "== 5. Configuración (registro.env)"
-cat /opt/registro/registro.env 2>&1
-echo "(líneas: $(wc -l 2>/dev/null < /opt/registro/registro.env || echo 0))"
+ls -l /opt/registro/registro.env 2>&1
+if [ -r /opt/registro/registro.env ]; then
+  echo "Variables definidas (sin valores):"
+  grep -v '^#' /opt/registro/registro.env | cut -d= -f1
+  echo "(líneas: $(wc -l < /opt/registro/registro.env))"
+else
+  echo "Contenido protegido (sin permiso de lectura para $(whoami))"
+fi
+
  
-echo "== 7. Avisos en .bashrc"
+echo "== 6. Avisos en .bashrc"
 grep -c "SERVIDOR DE PRUEBAS" ~/.bashrc
