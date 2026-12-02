@@ -60,7 +60,7 @@
       ansible.builtin.copy:
         content: |
           REGISTRO_DB=/opt/registro-prod/registro.db
-          REGISTRO_CLAVE={{ lookup('ansible.builtin.env', 'REGISTRO_CLAVE') }}
+          REGISTRO_CLAVE={{ lookup('ansible.builtin.env', 'REGISTRO_CLAVE_PROD') }}
           REGISTRO_PORT=5001
           TZ=America/Bogota
         dest: /opt/registro-prod/registro.env

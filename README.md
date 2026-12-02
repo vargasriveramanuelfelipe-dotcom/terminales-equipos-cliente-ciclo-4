@@ -79,7 +79,7 @@ Abre **dos terminales** en el Codespace:
 
 - **Terminal 2 — Producción (puerto `5001`):**
   ```bash
-  sudo runuser -u registro-prod -- bash -c 'set -a; . /opt/registro-prod/registro.env; set +a; cd /opt/registro-prod; exec venv/bin/python app.py'
+  sudo runuser -u registro-prod -- bash -c 'set -a; . /opt/registro-prod/registro.env; set +a; cd /opt/registro-prod; exec venv/bin/flask --app app run --port 5001'
   ```
 
 En la pestaña **PORTS** del Codespace abre ambos puertos (`5000` y `5001`) en el navegador. Lo que registres en uno no debe aparecer en el otro.
