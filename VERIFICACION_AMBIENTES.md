@@ -82,18 +82,14 @@ Durante las pruebas en el Codespace se presentaron dos situaciones no previstas:
 1. **Permisos iniciales en `/opt/registro-prod`:**
    - **Hallazgo:** Inicialmente la carpeta de producción tenía permisos `drwxr-sr-x`, permitiendo lectura y navegación a otros usuarios del sistema debido a la máscara heredada.
    - **Decisión:** Se corrigió en `produccion.yml` agregando explícitamente `mode: '0750'`. Aunque los archivos internos (`0600`/`0640`) ya protegían los datos, permitir listar el contenido violaba el principio de mínimo privilegio.
-
-2. **Error al consultar la zona horaria sin privilegios:**
-   - **Hallazgo:** Al ejecutar `grep '^TZ=' /opt/registro/registro.env` sin privilegios de superusuario (`sudo`), el sistema arrojó `grep: /opt/registro/registro.env: Permission denied`.
-   - **Decisión:** Se aceptó el comportamiento como correcto. Es la confirmación de que la política de seguridad `mode: '0600'` en los archivos `.env` funciona adecuadamente, impidiendo la lectura por parte de usuarios externos al dueño del proceso.
    
-3. **Falta de validacion**
+2. **Falta de validacion**
 
 -**Hallazgo:**los secretos están separados, pero eso no se comprobó: se presumió. Es justo lo que pide la Fase 4: la equivalencia (y la diferencia) se comprueba, no se presume.
 
 -**Decisión:** se cambio 'REGISTRO_CLAVE' por 'REGISTRO_CLAVE_PROD' ademas de ejecutar sudo bash -c 'diff <(grep ^REGISTRO_CLAVE= /opt/registro/registro.env) <(grep ^REGISTRO_CLAVE= /opt/registro-prod/registro.env) > /dev/null && echo "MISMA CLAVE" || echo "CLAVES DISTINTAS"' para comprobar que las claves fueran distintas. 
 
-4. **Producción corre en modo depuración**
+3. **Producción corre en modo depuración**
 
 -**Hallazgo:**Cuando arranqué la app en el 5001 salió Debug mode: on y Debugger is active!. python app.py usa debug=True, y el depurador de Flask deja ejecutar código desde el navegador. En pruebas se puede aceptar; en producción no.
 
